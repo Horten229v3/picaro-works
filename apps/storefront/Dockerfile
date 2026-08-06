@@ -35,7 +35,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/package.json /app/package-lock.json ./
+COPY --from=deps /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/apps/storefront ./apps/storefront
 WORKDIR /app/apps/storefront
 EXPOSE 3000

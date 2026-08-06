@@ -30,7 +30,7 @@ ENV NODE_ENV=production
 ENV PORT=9000
 # Medusa v2 needs TypeScript at runtime — keep full node_modules (no prune --omit=dev).
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/package.json /app/package-lock.json ./
+COPY --from=deps /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/apps/backend ./apps/backend
 WORKDIR /app/apps/backend
 EXPOSE 9000
