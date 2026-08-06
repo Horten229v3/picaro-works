@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta charset="utf-8" />
+<title>Picaro Works — Custom Garage, Vienna</title>
+<style>
+  body { margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+  a { color: #c8202b; text-decoration: none; }
+  a:hover { color: #8f1620; text-decoration: underline; }
+  input, select, textarea, button { font-family: 'Helvetica Neue', Arial, sans-serif; }
+  ::placeholder { color: #11111166; }
+
+  /* —— Mobile additive layer (see MOBILE.md) —— */
+  .pw-menu-btn { display: none; background: transparent; border: 3px solid #111111; color: #111111; padding: 8px 14px; font-family: 'Arial Black','Helvetica Neue',Arial,sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer; }
+  .pw-drawer-backdrop { position: fixed; inset: 0; background: #111111aa; z-index: 90; }
+  .pw-drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(360px, 92vw); background: #f4f1ea; border-right: 4px solid #111111; z-index: 100; display: flex; flex-direction: column; padding: 24px 20px; overflow-y: auto; }
+  .pw-drawer-link { font-family: 'Arial Black','Helvetica Neue',Arial,sans-serif; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; cursor: pointer; padding-bottom: 4px; border-bottom: 3px solid transparent; width: fit-content; }
+  .pw-drawer-link.active { border-bottom-color: #c8202b; }
+
+  @media (max-width: 1023px) {
+    .pw-menu-btn { display: inline-block; }
+    .pw-nav-links { display: none !important; }
+    .pw-nav { padding: 10px 16px !important; }
+    .pw-page-pad { padding-left: 16px !important; padding-right: 16px !important; }
+    .pw-hero { grid-template-columns: 1fr !important; gap: 28px !important; padding: 48px 16px 40px !important; }
+    .pw-hero-h1 { font-size: 32px !important; }
+    .pw-hero-sub { font-size: 16px !important; }
+    .pw-hero-ctas { flex-direction: column !important; }
+    .pw-hero-ctas > * { width: 100%; text-align: center; }
+    .pw-section { padding-left: 16px !important; padding-right: 16px !important; padding-top: 48px !important; padding-bottom: 48px !important; }
+    .pw-section-tight { padding-left: 16px !important; padding-right: 16px !important; }
+    .pw-grid-3 { grid-template-columns: 1fr !important; gap: 16px !important; }
+    .pw-grid-4 { grid-template-columns: 1fr !important; }
+    .pw-grid-4 > * { border-right: none !important; border-bottom: 2px solid #11111133; }
+    .pw-grid-4 > *:last-child { border-bottom: none; }
+    .pw-founder { grid-template-columns: 1fr !important; gap: 28px !important; padding: 48px 16px !important; }
+    .pw-founder-h2 { font-size: 28px !important; }
+    .pw-page-h1 { font-size: 28px !important; }
+    .pw-page-sub { font-size: 16px !important; }
+    .pw-form-2 { grid-template-columns: 1fr !important; }
+    .pw-form-3 { grid-template-columns: 1fr !important; }
+    .pw-contact { grid-template-columns: 1fr !important; gap: 28px !important; }
+    .pw-checkout { grid-template-columns: 1fr !important; gap: 28px !important; }
+    .pw-workshop-story { grid-template-columns: 1fr !important; gap: 28px !important; }
+    .pw-footer { padding: 28px 20px !important; }
+    .pw-footer-row { flex-direction: column !important; align-items: flex-start !important; }
+    .pw-frame { box-shadow: 4px 4px 0 #111111 !important; }
+    .pw-card { box-shadow: 4px 4px 0 #111111 !important; }
+    .pw-form-wrap { padding: 48px 16px 72px !important; }
+  }
+
+  @media (min-width: 512px) and (max-width: 1023px) {
+    .pw-hero-h1 { font-size: 40px !important; }
+    .pw-page-h1 { font-size: 34px !important; }
+    .pw-hunts { grid-template-columns: repeat(2, 1fr) !important; }
+    .pw-catalog { grid-template-columns: repeat(2, 1fr) !important; }
+    .pw-form-2 { grid-template-columns: 1fr 1fr !important; }
+    .pw-page-pad, .pw-section, .pw-section-tight, .pw-form-wrap { padding-left: 28px !important; padding-right: 28px !important; }
+  }
+
+  @media (max-width: 511px) {
+    .pw-catalog { grid-template-columns: 1fr !important; }
+    .pw-hunts { grid-template-columns: 1fr !important; }
+  }
+
+  @media (hover: none) {
+    .pw-card:hover, .pw-lift:hover { transform: none !important; }
+  }
+</style>
+</helmet>
+
+<div style="font-family:'Helvetica Neue',Arial,sans-serif;background:#f4f1ea;color:#111111;min-height:100vh;width:100%;overflow-x:hidden;position:relative;">
+
+  <div class="pw-nav" style="position:sticky;top:0;z-index:60;background:#f4f1ea;border-bottom:4px solid #111111;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 40px;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button type="button" class="pw-menu-btn" onClick="{{ openMenu }}">Menu</button>
+      <img src="assets/picaro-logo.png" alt="Picaro Works" onClick="{{ goHome }}" style="height:56px;width:auto;cursor:pointer;" />
+    </div>
+    <div class="pw-nav-links" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+      <div onClick="{{ goHome }}" style="{{ navHomeStyle }}">Home</div>
+      <div onClick="{{ goParts }}" style="{{ navPartsStyle }}">Spare Parts</div>
+      <div onClick="{{ goHunt }}" style="{{ navHuntStyle }}">Import a Bike</div>
+      <div onClick="{{ goRegistration }}" style="{{ navRegistrationStyle }}">Registration Prep</div>
+      <div onClick="{{ goWorkshop }}" style="{{ navWorkshopStyle }}">Workshop</div>
+      <div onClick="{{ goContact }}" style="{{ navContactStyle }}">Contact</div>
+    </div>
+  </div>
+
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="pw-drawer-backdrop" onClick="{{ closeMenu }}"></div>
+    <div class="pw-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;">Menu</div>
+        <div onClick="{{ closeMenu }}" style="cursor:pointer;font-size:28px;line-height:1;">×</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div onClick="{{ goHome }}" class="pw-drawer-link" style="{{ drawerHomeStyle }}">Home</div>
+        <div onClick="{{ goParts }}" class="pw-drawer-link" style="{{ drawerPartsStyle }}">Spare Parts</div>
+        <div onClick="{{ goHunt }}" class="pw-drawer-link" style="{{ drawerHuntStyle }}">Import a Bike</div>
+        <div onClick="{{ goRegistration }}" class="pw-drawer-link" style="{{ drawerRegistrationStyle }}">Registration Prep</div>
+        <div onClick="{{ goWorkshop }}" class="pw-drawer-link" style="{{ drawerWorkshopStyle }}">Workshop</div>
+        <div onClick="{{ goContact }}" class="pw-drawer-link" style="{{ drawerContactStyle }}">Contact</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div class="pw-hero" style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;padding:90px 60px 80px;max-width:1400px;margin:0 auto;">
+      <div style="display:flex;flex-direction:column;gap:22px;">
+        <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;">Vienna · Custom Garage</div>
+        <h1 class="pw-hero-h1" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:60px;line-height:1.03;margin:0;text-transform:uppercase;letter-spacing:-0.01em;">Parts. Bikes.<br />Paperwork. Sorted.</h1>
+        <p class="pw-hero-sub" style="font-size:19px;line-height:1.6;max-width:540px;color:#111111cc;margin:0;">Picaro Works is a small Vienna restoration garage that also hunts down rare parts, sources classic bikes from Japan and Europe, and gets them ready for Austrian roads — registration included.</p>
+        <div class="pw-hero-ctas" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;">
+          <button onClick="{{ goParts }}" style="background:#c8202b;color:#f4f1ea;border:3px solid #111111;padding:16px 26px;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:15px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">Browse Spare Parts →</button>
+          <button onClick="{{ goHunt }}" style="background:transparent;color:#111111;border:3px solid #111111;padding:16px 26px;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:15px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 #111111;" style-hover="transform:translate(-2px,-2px);box-shadow:8px 8px 0 #111111;background:#111111;color:#f4f1ea;">Request a Bike Import →</button>
+        </div>
+      </div>
+      <div class="pw-frame" style="border:4px solid #111111;box-shadow:10px 10px 0 #111111;overflow:hidden;">
+        <img src="assets/hero-illustration.jpg" alt="Picaro Works illustration" style="display:block;width:100%;height:auto;" />
+      </div>
+    </div>
+
+    <div class="pw-section-tight" style="max-width:1400px;margin:0 auto;padding:10px 60px 90px;">
+      <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;margin-bottom:18px;">Two ways to work with us</div>
+      <div class="pw-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+        <div class="pw-card" onClick="{{ goParts }}" style="border:3px solid #111111;padding:32px 28px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 #111111;cursor:pointer;transition:transform 0.12s ease,box-shadow 0.12s ease;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">
+          <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:20px;text-transform:uppercase;">Spare Parts</div>
+          <div style="font-size:15px;line-height:1.55;color:#111111cc;flex:1;">Hard-to-find parts for classic motorcycles — mostly Japanese, some European. Browse the catalog and reserve what's in stock, or ask us to track it down.</div>
+          <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:13px;text-transform:uppercase;color:#c8202b;">Browse Spare Parts →</div>
+        </div>
+        <div class="pw-card" onClick="{{ goHunt }}" style="border:3px solid #111111;padding:32px 28px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 #111111;cursor:pointer;transition:transform 0.12s ease,box-shadow 0.12s ease;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">
+          <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:20px;text-transform:uppercase;">Import a Bike</div>
+          <div style="font-size:15px;line-height:1.55;color:#111111cc;flex:1;">Tell us what you're chasing. We'll hunt it down — primarily in Japan, but also Italy, Germany, and other corners of Europe when a rare one turns up.</div>
+          <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:13px;text-transform:uppercase;color:#c8202b;">Start a Bike Request →</div>
+        </div>
+        <div class="pw-card" onClick="{{ goRegistration }}" style="border:3px solid #111111;padding:32px 28px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 #111111;cursor:pointer;transition:transform 0.12s ease,box-shadow 0.12s ease;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">
+          <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:20px;text-transform:uppercase;">Import Prep &amp; Registration</div>
+          <div style="font-size:15px;line-height:1.55;color:#111111cc;flex:1;">Once your bike's sourced, we handle delivery to Vienna and get it ready for Austrian registration — paperwork and mechanical prep, done properly.</div>
+          <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:13px;text-transform:uppercase;color:#c8202b;">Ask About Registration →</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:4px solid #111111;border-bottom:4px solid #111111;background:#111111;color:#f4f1ea;">
+      <div class="pw-section" style="max-width:1400px;margin:0 auto;padding:70px 60px;">
+        <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;margin-bottom:24px;">How it works</div>
+        <div class="pw-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;">
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:34px;color:#c8202b;">01</div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:18px;text-transform:uppercase;margin-top:8px;">Tell us what you need</div>
+            <div style="font-size:15px;line-height:1.55;color:#f4f1eacc;margin-top:8px;">A part, a bike, or help getting one road-legal in Austria — describe it and we'll take it from there.</div>
+          </div>
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:34px;color:#c8202b;">02</div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:18px;text-transform:uppercase;margin-top:8px;">We go to work</div>
+            <div style="font-size:15px;line-height:1.55;color:#f4f1eacc;margin-top:8px;">Sourcing, hunting, or preparing paperwork and mechanicals — whatever the job calls for.</div>
+          </div>
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:34px;color:#c8202b;">03</div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:18px;text-transform:uppercase;margin-top:8px;">You're sorted</div>
+            <div style="font-size:15px;line-height:1.55;color:#f4f1eacc;margin-top:8px;">Parts ship, bikes land in Vienna, paperwork's ready for inspection. Needs restoration too? That's what the workshop is for.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pw-founder" style="display:grid;grid-template-columns:0.9fr 1.1fr;gap:56px;align-items:center;max-width:1400px;margin:0 auto;padding:90px 60px;">
+      <div class="pw-frame" style="border:3px solid #111111;aspect-ratio:1/1;overflow:hidden;">
+        <img src="assets/about-eugene.png" alt="Eugene with a motorcycle" style="display:block;width:100%;height:100%;object-fit:cover;" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <h2 class="pw-founder-h2" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:36px;margin:0;text-transform:uppercase;">Servus, I'm Eugene.</h2>
+        <p style="font-size:17px;line-height:1.65;color:#111111cc;margin:0;max-width:520px;">Picaro Works started as one motorcycle on a lift in a small Vienna garage. It's still that garage — I keep it to two bikes at a time, on purpose, so nothing gets rushed. The parts sourcing, bike imports, and registration prep all grew out of the same habit: if the right part isn't on the shelf, I go looking until I find it.</p>
+        <div onClick="{{ goWorkshop }}" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;cursor:pointer;color:#c8202b;width:fit-content;border-bottom:3px solid #c8202b;">More about the workshop →</div>
+      </div>
+    </div>
+
+    <div class="pw-section-tight" style="max-width:1400px;margin:0 auto;padding:0 60px 100px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+        <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:28px;margin:0;text-transform:uppercase;">A few recent finds</h2>
+        <div onClick="{{ goHunt }}" style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;color:#c8202b;font-weight:700;">See every hunt →</div>
+      </div>
+      <div class="pw-hunts pw-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+        <sc-for list="{{ recentHunts }}" as="h" hint-placeholder-count="3">
+          <div class="pw-card" style="border:3px solid #111111;display:flex;flex-direction:column;box-shadow:5px 5px 0 #111111;transition:transform 0.12s ease,box-shadow 0.12s ease;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">
+            <div style="height:170px;border-bottom:3px solid #111111;overflow:hidden;">
+              <img src="{{ h.image }}" alt="{{ h.name }}" style="display:block;width:100%;height:100%;object-fit:cover;" />
+            </div>
+            <div style="padding:18px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:16px;text-transform:uppercase;">{{ h.name }}</div>
+              <div style="font-size:12px;color:#c8202b;font-weight:700;text-transform:uppercase;">{{ h.tag }}</div>
+              <div style="font-size:14px;line-height:1.5;color:#111111cc;">{{ h.story }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHunt }}" hint-placeholder-val="{{ false }}">
+    <div class="pw-page-pad" style="max-width:1400px;margin:0 auto;padding:70px 60px 30px;">
+      <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;">Import a Bike</div>
+      <h1 class="pw-page-h1" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:48px;margin:14px 0 0;text-transform:uppercase;max-width:820px;">Tell us what you're after. We'll go find it.</h1>
+      <p class="pw-page-sub" style="font-size:18px;line-height:1.6;max-width:660px;color:#111111cc;margin:20px 0 0;">We source classic motorcycles primarily from Japan, but also Italy, Germany, and other corners of Europe when a rare model turns up — auctions, dealer networks, private collectors we've worked with for years. Tell us what you're chasing, we go hunting, and if it needs sorting when it lands in Vienna, that's what the workshop — and our registration prep service — are for.</p>
+    </div>
+
+    <div class="pw-grid-4 pw-page-pad" style="max-width:1400px;margin:0 auto;padding:50px 60px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:4px solid #111111;border-bottom:4px solid #111111;">
+      <div style="padding:30px 26px;border-right:2px solid #11111133;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;color:#c8202b;">1</div>
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:15px;text-transform:uppercase;margin-top:8px;">You tell us</div>
+        <div style="font-size:14px;line-height:1.5;color:#111111cc;margin-top:8px;">Make, era, budget, how original you want it.</div>
+      </div>
+      <div style="padding:30px 26px;border-right:2px solid #11111133;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;color:#c8202b;">2</div>
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:15px;text-transform:uppercase;margin-top:8px;">We hunt</div>
+        <div style="font-size:14px;line-height:1.5;color:#111111cc;margin-top:8px;">Japan primarily; Italy, Germany, and beyond when something rare surfaces.</div>
+      </div>
+      <div style="padding:30px 26px;border-right:2px solid #11111133;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;color:#c8202b;">3</div>
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:15px;text-transform:uppercase;margin-top:8px;">Import &amp; inspect</div>
+        <div style="font-size:14px;line-height:1.5;color:#111111cc;margin-top:8px;">Customs and shipping if it's coming from overseas, plus a full check.</div>
+      </div>
+      <div style="padding:30px 26px;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;color:#c8202b;">4</div>
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:15px;text-transform:uppercase;margin-top:8px;">Landed in Vienna</div>
+        <div style="font-size:14px;line-height:1.5;color:#111111cc;margin-top:8px;">Ready to ride, or ready for the workshop and <span onClick="{{ goRegistration }}" style="color:#c8202b;text-decoration:underline;cursor:pointer;">registration prep</span>.</div>
+      </div>
+    </div>
+
+    <div class="pw-section-tight" style="max-width:1400px;margin:0 auto;padding:70px 60px 20px;">
+      <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;margin:0 0 26px;text-transform:uppercase;">Past hunts</h2>
+      <div class="pw-hunts pw-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+        <sc-for list="{{ pastHunts }}" as="h" hint-placeholder-count="6">
+          <div class="pw-card" style="border:3px solid #111111;display:flex;flex-direction:column;box-shadow:5px 5px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">
+            <div style="height:180px;border-bottom:3px solid #111111;overflow:hidden;">
+              <img src="{{ h.image }}" alt="{{ h.name }}" style="display:block;width:100%;height:100%;object-fit:cover;" />
+            </div>
+            <div style="padding:18px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:16px;text-transform:uppercase;">{{ h.name }}</div>
+              <div style="font-size:12px;color:#c8202b;font-weight:700;text-transform:uppercase;">{{ h.tag }}</div>
+              <div style="font-size:14px;line-height:1.5;color:#111111cc;">{{ h.story }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="pw-form-wrap" style="max-width:820px;margin:0 auto;padding:80px 60px 110px;">
+      <sc-if value="{{ huntNotSubmitted }}" hint-placeholder-val="{{ true }}">
+        <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:28px;margin:0 0 8px;text-transform:uppercase;">Start the hunt</h2>
+        <p style="font-size:15px;color:#111111aa;margin:0 0 30px;">Inquiry only — pricing is per bike, no obligation.</p>
+        <form onSubmit="{{ submitHunt }}" style="display:flex;flex-direction:column;gap:20px;">
+          <div class="pw-form-2" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Name
+              <input required="{{ true }}" value="{{ huntForm.name }}" onChange="{{ huntNameChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Email
+              <input required="{{ true }}" type="email" value="{{ huntForm.email }}" onChange="{{ huntEmailChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+          </div>
+          <div class="pw-form-2" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Preferred make(s)
+              <input placeholder="e.g. Honda CB400 Four, Kawasaki Z650" value="{{ huntForm.makes }}" onChange="{{ huntMakesChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Era / years
+              <input placeholder="e.g. 1970–1985" value="{{ huntForm.years }}" onChange="{{ huntYearsChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Budget range
+            <select value="{{ huntForm.budget }}" onChange="{{ huntBudgetChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;">
+              <option>Under €5,000</option>
+              <option>€5,000–€10,000</option>
+              <option>€10,000–€20,000</option>
+              <option>€20,000+</option>
+            </select>
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Condition preference</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <div onClick="{{ setConditionRide }}" style="{{ conditionRideStyle }}">Ready to ride</div>
+              <div onClick="{{ setConditionLight }}" style="{{ conditionLightStyle }}">Light recommissioning</div>
+              <div onClick="{{ setConditionFull }}" style="{{ conditionFullStyle }}">Full restoration project</div>
+            </div>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Notes
+            <textarea rows="4" placeholder="Anything else we should know?" value="{{ huntForm.notes }}" onChange="{{ huntNotesChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;resize:vertical;"></textarea>
+          </label>
+          <button type="submit" style="background:#c8202b;color:#f4f1ea;border:3px solid #111111;padding:18px 28px;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:16px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;align-self:flex-start;box-shadow:4px 4px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">Send the request</button>
+        </form>
+      </sc-if>
+      <sc-if value="{{ huntSubmitted }}" hint-placeholder-val="{{ false }}">
+        <div style="border:4px solid #111111;padding:50px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:#c8202b;color:#f4f1ea;display:flex;align-items:center;justify-content:center;font-size:28px;">✓</div>
+          <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;margin:0;text-transform:uppercase;">Got it — the hunt is on.</h2>
+          <p style="font-size:16px;line-height:1.6;color:#111111cc;max-width:460px;margin:0;">We'll go through what's actually out there and get back to you within 2–3 business days, no obligation. Danke for the details, {{ huntForm.name }}.</p>
+          <sc-if value="{{ showHuntSummary }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#e9e2d0;border:2px solid #111111;padding:20px 24px;text-align:left;font-size:14px;line-height:1.7;width:100%;max-width:420px;">
+              <div><strong>Make(s):</strong> {{ huntForm.makes }}</div>
+              <div><strong>Era:</strong> {{ huntForm.years }}</div>
+              <div><strong>Budget:</strong> {{ huntForm.budget }}</div>
+              <div><strong>Condition:</strong> {{ huntForm.condition }}</div>
+            </div>
+          </sc-if>
+          <div onClick="{{ resetHunt }}" style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;cursor:pointer;color:#c8202b;border-bottom:2px solid #c8202b;margin-top:6px;">Submit another request</div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isParts }}" hint-placeholder-val="{{ false }}">
+    <div class="pw-page-pad" style="max-width:1400px;margin:0 auto;padding:70px 60px 30px;">
+      <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;">Spare Parts</div>
+      <h1 class="pw-page-h1" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:48px;margin:14px 0 0;text-transform:uppercase;max-width:820px;">Hard-to-find parts for classic motorcycles.</h1>
+      <p class="pw-page-sub" style="font-size:18px;line-height:1.6;max-width:660px;color:#111111cc;margin:20px 0 0;">A running sample of what we've sourced before — mostly Japanese, some European. Reserve what's in stock, or if it's not listed, tell us below — that's usually how it starts anyway.</p>
+    </div>
+
+    <sc-if value="{{ showCatalog }}" hint-placeholder-val="{{ true }}">
+      <div class="pw-section-tight" style="max-width:1400px;margin:0 auto;padding:20px 60px 0;display:flex;gap:12px;flex-wrap:wrap;">
+        <div onClick="{{ setFilterAll }}" style="{{ chipAllStyle }}">All</div>
+        <div onClick="{{ setFilterHonda }}" style="{{ chipHondaStyle }}">Honda</div>
+        <div onClick="{{ setFilterYamaha }}" style="{{ chipYamahaStyle }}">Yamaha</div>
+        <div onClick="{{ setFilterKawasaki }}" style="{{ chipKawasakiStyle }}">Kawasaki</div>
+        <div onClick="{{ setFilterSuzuki }}" style="{{ chipSuzukiStyle }}">Suzuki</div>
+        <div onClick="{{ setFilterTriumph }}" style="{{ chipTriumphStyle }}">Triumph</div>
+        <div onClick="{{ setFilterBMW }}" style="{{ chipBMWStyle }}">BMW</div>
+      </div>
+
+      <div class="pw-catalog pw-section-tight" style="max-width:1400px;margin:0 auto;padding:30px 60px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;">
+        <sc-for list="{{ filteredParts }}" as="p" hint-placeholder-count="10">
+          <div class="pw-card" style="border:3px solid #111111;display:flex;flex-direction:column;box-shadow:5px 5px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">
+            <div style="height:130px;border-bottom:3px solid #111111;overflow:hidden;">
+              <img src="{{ p.image }}" alt="{{ p.name }}" style="display:block;width:100%;height:100%;object-fit:cover;" />
+            </div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:6px;flex:1;">
+              <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;line-height:1.25;">{{ p.name }}</div>
+              <div style="font-size:12px;color:#111111aa;">Fits {{ p.fits }}</div>
+              <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;color:#c8202b;margin-top:4px;">€{{ p.price }}</div>
+              <button onClick="{{ p.add }}" style="margin-top:8px;background:#111111;color:#f4f1ea;border:2px solid #111111;padding:10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;cursor:pointer;">Reserve</button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <div class="pw-form-wrap" style="max-width:820px;margin:0 auto;padding:80px 60px 110px;">
+      <sc-if value="{{ partsNotSubmitted }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:#c8202b;font-weight:700;margin-bottom:8px;">Can't find what you need?</div>
+        <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:28px;margin:0 0 30px;text-transform:uppercase;">Request a part</h2>
+        <form onSubmit="{{ submitParts }}" style="display:flex;flex-direction:column;gap:20px;">
+          <div class="pw-form-2" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Name
+              <input required="{{ true }}" value="{{ partsForm.name }}" onChange="{{ partsNameChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Email
+              <input required="{{ true }}" type="email" value="{{ partsForm.email }}" onChange="{{ partsEmailChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+          </div>
+          <div class="pw-form-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Make
+              <input placeholder="e.g. Suzuki" value="{{ partsForm.make }}" onChange="{{ partsMakeChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Model
+              <input placeholder="e.g. GS550" value="{{ partsForm.model }}" onChange="{{ partsModelChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Year
+              <input placeholder="e.g. 1982" value="{{ partsForm.year }}" onChange="{{ partsYearChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Part needed
+            <textarea rows="3" required="{{ true }}" placeholder="Describe the part, or paste a part number if you have one" value="{{ partsForm.part }}" onChange="{{ partsPartChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;resize:vertical;"></textarea>
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Urgency</div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <div onClick="{{ setUrgencyNoRush }}" style="{{ urgencyNoRushStyle }}">No rush</div>
+              <div onClick="{{ setUrgencySoon }}" style="{{ urgencySoonStyle }}">Needed soon</div>
+              <div onClick="{{ setUrgencyUrgent }}" style="{{ urgencyUrgentStyle }}">Urgent</div>
+            </div>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Photo of the part (optional)
+            <input type="file" onChange="{{ partsFileChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:10px;font-size:14px;" />
+            <sc-if value="{{ partsForm.fileName }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:13px;color:#111111aa;">Selected: {{ partsForm.fileName }}</div>
+            </sc-if>
+          </label>
+          <button type="submit" style="background:#c8202b;color:#f4f1ea;border:3px solid #111111;padding:18px 28px;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:16px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;align-self:flex-start;box-shadow:4px 4px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">Send the request</button>
+        </form>
+      </sc-if>
+      <sc-if value="{{ partsSubmitted }}" hint-placeholder-val="{{ false }}">
+        <div style="border:4px solid #111111;padding:50px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:#c8202b;color:#f4f1ea;display:flex;align-items:center;justify-content:center;font-size:28px;">✓</div>
+          <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;margin:0;text-transform:uppercase;">Got it — we're on the hunt for your part.</h2>
+          <p style="font-size:16px;line-height:1.6;color:#111111cc;max-width:460px;margin:0;">We'll check our usual sources and get back to you within a couple of days on price and timing. Danke, {{ partsForm.name }}.</p>
+          <sc-if value="{{ showPartsSummary }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#e9e2d0;border:2px solid #111111;padding:20px 24px;text-align:left;font-size:14px;line-height:1.7;width:100%;max-width:420px;">
+              <div><strong>Bike:</strong> {{ partsForm.make }} {{ partsForm.model }} {{ partsForm.year }}</div>
+              <div><strong>Part:</strong> {{ partsForm.part }}</div>
+              <div><strong>Urgency:</strong> {{ partsForm.urgency }}</div>
+            </div>
+          </sc-if>
+          <div onClick="{{ resetParts }}" style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;cursor:pointer;color:#c8202b;border-bottom:2px solid #c8202b;margin-top:6px;">Submit another request</div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRegistration }}" hint-placeholder-val="{{ false }}">
+    <div class="pw-page-pad" style="max-width:1400px;margin:0 auto;padding:70px 60px 20px;">
+      <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;">Import Prep &amp; Registration</div>
+      <h1 class="pw-page-h1" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:48px;margin:14px 0 0;text-transform:uppercase;max-width:820px;">Landed in Vienna. Let's make it road-legal.</h1>
+      <p class="pw-page-sub" style="font-size:18px;line-height:1.6;max-width:700px;color:#111111cc;margin:20px 0 0;">Once your bike's sourced and delivered to Vienna, we handle two things: getting the paperwork in order, and getting the bike mechanically ready to pass inspection. Inquiry-based, priced per vehicle.</p>
+      <div style="border:3px solid #111111;background:#e9e2d0;padding:22px 26px;max-width:760px;margin:28px 0 0;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;">Important</div>
+        <div style="font-size:14px;line-height:1.6;color:#111111cc;margin-top:8px;">We prepare and assist — we don't perform the official inspection ourselves, and we can't guarantee registration. Final approval always rests with the registering authority (MA 46 in Vienna, or your Landesregierung) and the inspection body.</div>
+      </div>
+    </div>
+
+    <div class="pw-grid-3 pw-section" style="max-width:1400px;margin:0 auto;padding:60px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+      <div class="pw-card" style="border:3px solid #111111;padding:28px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 #111111;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">Einzelgenehmigung / Typisierung</div>
+        <div style="font-size:14px;line-height:1.6;color:#111111cc;">Individual approval needed to register a bike not already type-approved for Austria. If it was previously registered abroad, foreign papers usually cover the technical data; if missing, an accredited technical service or a specialist for historic vehicles can provide a Gutachten instead.</div>
+      </div>
+      <div class="pw-card" style="border:3px solid #111111;padding:28px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 #111111;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">§57a Begutachtung ("Pickerl")</div>
+        <div style="font-size:14px;line-height:1.6;color:#111111cc;">The periodic roadworthiness test. We prepare the bike mechanically — the test itself is carried out by ARBÖ, ÖAMTC, TÜV Austria, or another accredited Prüfstelle, never by us. A positive Anmeldegutachten from one of those bodies (or a Ziviltechniker) speeds up first registration.</div>
+      </div>
+      <div class="pw-card" style="border:3px solid #111111;padding:28px;display:flex;flex-direction:column;gap:12px;box-shadow:5px 5px 0 #111111;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">The Oldtimer Path</div>
+        <div style="font-size:14px;line-height:1.6;color:#111111cc;">Most of the classics we deal in qualify: over 30 years old and listed on the Approbierte Liste Historische Fahrzeuge. Historic plates mean the §57a check drops to once every two years instead of annually — though usage is capped, generally 120 days a year, 60 for historic motorcycles, logged in a logbook.</div>
+      </div>
+    </div>
+
+    <div class="pw-form-wrap" style="max-width:820px;margin:0 auto;padding:60px 60px 110px;">
+      <sc-if value="{{ regNotSubmitted }}" hint-placeholder-val="{{ true }}">
+        <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;margin:0 0 30px;text-transform:uppercase;">Ask about registration prep</h2>
+        <form onSubmit="{{ submitReg }}" style="display:flex;flex-direction:column;gap:20px;">
+          <div class="pw-form-2" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Name
+              <input required="{{ true }}" value="{{ regForm.name }}" onChange="{{ regNameChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Email
+              <input required="{{ true }}" type="email" value="{{ regForm.email }}" onChange="{{ regEmailChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+            </label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Bike (make, model, year)
+            <input placeholder="e.g. Kawasaki Z650, 1978" value="{{ regForm.bike }}" onChange="{{ regBikeChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Where is the bike now?
+            <select value="{{ regForm.status }}" onChange="{{ regStatusChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;">
+              <option>Already in Vienna</option>
+              <option>Still being imported</option>
+              <option>Not yet sourced</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Notes
+            <textarea rows="4" placeholder="Papers you already have, timeline, anything else" value="{{ regForm.notes }}" onChange="{{ regNotesChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;resize:vertical;"></textarea>
+          </label>
+          <button type="submit" style="background:#c8202b;color:#f4f1ea;border:3px solid #111111;padding:18px 28px;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:16px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;align-self:flex-start;box-shadow:4px 4px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">Send Inquiry</button>
+        </form>
+      </sc-if>
+      <sc-if value="{{ regSubmitted }}" hint-placeholder-val="{{ false }}">
+        <div style="border:4px solid #111111;padding:50px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;">
+          <div style="width:56px;height:56px;border-radius:50%;background:#c8202b;color:#f4f1ea;display:flex;align-items:center;justify-content:center;font-size:28px;">✓</div>
+          <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;margin:0;text-transform:uppercase;">Got it — let's get the paperwork moving.</h2>
+          <p style="font-size:16px;line-height:1.6;color:#111111cc;max-width:460px;margin:0;">We'll take a look at what's needed for your bike and follow up within a couple of days. Danke, {{ regForm.name }}.</p>
+          <div onClick="{{ resetReg }}" style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;cursor:pointer;color:#c8202b;border-bottom:2px solid #c8202b;margin-top:6px;">Send another inquiry</div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isWorkshop }}" hint-placeholder-val="{{ false }}">
+    <div class="pw-page-pad" style="max-width:1400px;margin:0 auto;padding:70px 60px 40px;">
+      <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;">The Workshop</div>
+      <h1 class="pw-page-h1" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:48px;margin:14px 0 0;text-transform:uppercase;max-width:820px;">Where it all started.</h1>
+      <div class="pw-workshop-story" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;margin-top:36px;align-items:start;">
+        <div style="display:flex;flex-direction:column;gap:18px;font-size:17px;line-height:1.7;color:#111111cc;">
+          <p style="margin:0;">Picaro Works is Eugene's garage — a small workshop in Vienna restoring classic motorcycles, Japanese and European. It started with one bike and a rented lift, and it's still deliberately small: two bikes at a time, maximum, so nothing gets rushed and nothing gets guessed at.</p>
+          <p style="margin:0;">Sourcing parts, importing bikes, and prepping paperwork all grew out of the same instinct that built the workshop — if the right part isn't on the shelf, go find it. Most people who come in for a part or a bike end up back here for the restoration work anyway. That's fine by us.</p>
+        </div>
+        <div class="pw-frame" style="background:none;border:3px solid #111111;aspect-ratio:4/5;overflow:hidden;padding:0;">
+          <img src="assets/about-eugene.png" alt="Eugene with a motorcycle" style="display:block;width:100%;height:100%;object-fit:cover;" />
+        </div>
+      </div>
+    </div>
+
+    <div class="pw-grid-3 pw-section-tight" style="max-width:1400px;margin:0 auto;padding:20px 60px 70px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+      <div style="background:repeating-linear-gradient(135deg,#00000012,#00000012 2px,transparent 2px,transparent 12px),#e9e2d0;border:2px solid #111111;height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;">
+        <span style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#111111aa;">Photo — bike on the lift</span>
+      </div>
+      <div style="background:repeating-linear-gradient(135deg,#00000012,#00000012 2px,transparent 2px,transparent 12px),#e9e2d0;border:2px solid #111111;height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;">
+        <span style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#111111aa;">Photo — tools wall</span>
+      </div>
+      <div style="background:repeating-linear-gradient(135deg,#00000012,#00000012 2px,transparent 2px,transparent 12px),#e9e2d0;border:2px solid #111111;height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;">
+        <span style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#111111aa;">Photo — finished restoration</span>
+      </div>
+    </div>
+
+    <div class="pw-grid-4" style="border-top:4px solid #111111;border-bottom:4px solid #111111;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);">
+      <div style="padding:36px 30px;border-right:2px solid #11111133;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">One bike at a time</div>
+        <div style="font-size:14px;line-height:1.55;color:#111111cc;margin-top:8px;">Two on the lift, max. Every job gets full attention, start to finish.</div>
+      </div>
+      <div style="padding:36px 30px;border-right:2px solid #11111133;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">Original where it counts</div>
+        <div style="font-size:14px;line-height:1.55;color:#111111cc;margin-top:8px;">We keep what makes the bike what it is, and improve what makes it ride right.</div>
+      </div>
+      <div style="padding:36px 30px;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">No guessing, no shortcuts</div>
+        <div style="font-size:14px;line-height:1.55;color:#111111cc;margin-top:8px;">If we're not sure, we find out first. That's how bikes stay running.</div>
+      </div>
+    </div>
+
+    <div onClick="{{ goContact }}" class="pw-section-tight" style="background:#111111;color:#f4f1ea;padding:60px;text-align:center;cursor:pointer;" style-hover="background:#2a2a2a;">
+      <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:26px;text-transform:uppercase;">Want your bike restored properly?</div>
+      <div style="font-size:15px;margin-top:10px;color:#c8202b;font-weight:700;">Get in touch →</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isContact }}" hint-placeholder-val="{{ false }}">
+    <div class="pw-page-pad" style="max-width:1400px;margin:0 auto;padding:70px 60px 110px;">
+      <div style="font-size:13px;letter-spacing:0.12em;text-transform:uppercase;color:#c8202b;font-weight:700;">Get In Touch</div>
+      <h1 class="pw-page-h1" style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:48px;margin:14px 0 40px;text-transform:uppercase;">Say servus.</h1>
+      <div class="pw-contact" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:56px;align-items:start;">
+        <div>
+          <sc-if value="{{ contactNotSubmitted }}" hint-placeholder-val="{{ true }}">
+            <form onSubmit="{{ submitContact }}" style="display:flex;flex-direction:column;gap:20px;max-width:520px;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Name
+                <input required="{{ true }}" value="{{ contactForm.name }}" onChange="{{ contactNameChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Email
+                <input required="{{ true }}" type="email" value="{{ contactForm.email }}" onChange="{{ contactEmailChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:12px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;">Message
+                <textarea required="{{ true }}" rows="5" value="{{ contactForm.message }}" onChange="{{ contactMessageChange }}" style="border:2px solid #111111;background:#f4f1ea;padding:12px;font-size:15px;resize:vertical;"></textarea>
+              </label>
+              <button type="submit" style="background:#c8202b;color:#f4f1ea;border:3px solid #111111;padding:18px 28px;font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:16px;letter-spacing:0.03em;text-transform:uppercase;cursor:pointer;align-self:flex-start;box-shadow:4px 4px 0 #111111;" style-hover="transform:translate(-4px,-4px);box-shadow:9px 9px 0 #111111;">Send message</button>
+            </form>
+          </sc-if>
+          <sc-if value="{{ contactSubmitted }}" hint-placeholder-val="{{ false }}">
+            <div style="border:4px solid #111111;padding:50px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;max-width:520px;">
+              <div style="width:56px;height:56px;border-radius:50%;background:#c8202b;color:#f4f1ea;display:flex;align-items:center;justify-content:center;font-size:28px;">✓</div>
+              <h2 style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:24px;margin:0;text-transform:uppercase;">Danke — we'll write back soon.</h2>
+              <p style="font-size:15px;line-height:1.6;color:#111111cc;margin:0;">Usually within a day or two.</p>
+              <div onClick="{{ resetContact }}" style="font-size:13px;text-transform:uppercase;letter-spacing:0.04em;font-weight:700;cursor:pointer;color:#c8202b;border-bottom:2px solid #c8202b;margin-top:6px;">Send another message</div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:22px;border:3px solid #111111;padding:30px;background:#e9e2d0;">
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;">Werkstatt Picaro</div>
+            <div style="font-size:15px;color:#111111cc;margin-top:4px;">Hernalser Hauptstraße 12<br />1170 Wien, Austria</div>
+          </div>
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;">Hours</div>
+            <div style="font-size:15px;color:#111111cc;margin-top:4px;">Di–Fr: 10:00–18:00<br />Sa: 10:00–14:00</div>
+          </div>
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;">Contact</div>
+            <div style="font-size:15px;color:#111111cc;margin-top:4px;">hallo@picaroworks.at<br />+43 660 000 0000</div>
+          </div>
+          <div>
+            <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:14px;text-transform:uppercase;">Follow</div>
+            <div style="font-size:15px;color:#111111cc;margin-top:4px;display:flex;gap:14px;"><a href="#">Instagram</a><a href="#">WhatsApp</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="pw-footer" style="border-top:4px solid #111111;background:#111111;color:#f4f1ea;padding:44px 60px;display:flex;flex-direction:column;gap:18px;">
+    <div class="pw-footer-row" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-size:17px;text-transform:uppercase;">Picaro Works</div>
+        <div style="font-size:13px;color:#f4f1eaaa;">Custom Garage · Vienna, Austria</div>
+      </div>
+      <div style="display:flex;gap:22px;flex-wrap:wrap;font-size:12px;text-transform:uppercase;letter-spacing:0.03em;font-weight:700;">
+        <div onClick="{{ goParts }}" style="cursor:pointer;">Spare Parts</div>
+        <div onClick="{{ goHunt }}" style="cursor:pointer;">Import a Bike</div>
+        <div onClick="{{ goRegistration }}" style="cursor:pointer;">Registration Prep</div>
+        <div onClick="{{ goWorkshop }}" style="cursor:pointer;">Workshop</div>
+        <div onClick="{{ goContact }}" style="cursor:pointer;">Contact</div>
+      </div>
+      <div style="font-size:12px;color:#f4f1eaaa;">© 2026 Picaro Works</div>
+    </div>
+    <div style="font-size:11px;color:#f4f1ea77;border-top:1px solid #f4f1ea33;padding-top:14px;">Impressum &amp; cookie consent — added before this goes live.</div>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;showSparepartsCatalog&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Spareparts&quot; },
+  &quot;confirmationDetail&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;detailed&quot;, &quot;options&quot;: [&quot;minimal&quot;, &quot;detailed&quot;], &quot;tsType&quot;: &quot;'minimal'|'detailed'&quot;, &quot;section&quot;: &quot;Forms&quot; },
+  &quot;paymentMode&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;manual&quot;, &quot;options&quot;: [&quot;manual&quot;, &quot;stripe&quot;], &quot;tsType&quot;: &quot;'manual'|'stripe'&quot;, &quot;section&quot;: &quot;Checkout&quot; }
+}">
+class Component extends DCLogic {
+  state = {
+    page: 'home',
+    cart: [], cartOpen: false, menuOpen: false,
+    huntForm: { name: '', email: '', phone: '', makes: '', years: '', budget: 'Under €5,000', condition: 'Ready to ride', notes: '' },
+    huntSubmitted: false,
+    partsFilter: 'All',
+    partsForm: { name: '', email: '', make: '', model: '', year: '', part: '', urgency: 'No rush', notes: '', fileName: '' },
+    partsSubmitted: false,
+    checkoutForm: { name: '', email: '', phone: '', address: '', city: '', postal: '', country: 'Austria' },
+    checkoutSubmitted: false, orderNumber: '',
+    regForm: { name: '', email: '', bike: '', status: 'Already in Vienna', notes: '' },
+    regSubmitted: false,
+    contactForm: { name: '', email: '', message: '' },
+    contactSubmitted: false,
+  };
+
+  pastHunts = [
+    { name: 'Honda CB750 Four (K2)', tag: 'Imported from Japan · 2024', story: "Sourced from a Nagoya collector, four-owner history, matching numbers.", image: '../example-bike-photos/honda-cb750-01.jpg' },
+    { name: 'Triumph Bonneville T140', tag: 'Sourced in the UK · 2023', story: "Barn find near Coventry, tracked down through an old parts contact.", image: '../example-bike-photos/triumph-bonneville-t140-04.jpg' },
+    { name: 'Yamaha SR400', tag: 'Imported from Japan · 2023', story: "Low-mile garage find outside Osaka, exactly the patina he wanted.", image: '../example-bike-photos/yamaha-sr400-02.jpg' },
+    { name: 'BMW R75/5', tag: 'Sourced in Germany · 2025', story: "Munich collector selling down — one call led to another until we found this one.", image: '../example-bike-photos/bmw-r75-5-05.jpg' },
+    { name: 'Kawasaki Z400FX', tag: 'Imported from Japan · 2024', story: "Rare in this condition — tracked down through a Kyoto parts dealer's network.", image: '../example-bike-photos/kawasaki-z400fx-06.jpg' },
+    { name: 'Moto Guzzi V7 Sport', tag: 'Sourced in Italy · 2022', story: "Two-year search before the right example surfaced near Mandello.", image: '../example-bike-photos/moto-guzzi-v7-03.jpg' },
+  ];
+
+  partsCatalog = [
+    { id: 'cb750-carbs', name: 'CB750 Carburetor Set (Keihin)', brand: 'Honda', fits: 'CB750 K0–K6', price: 480, image: '../example-parts-photos/carburetor-brass-01.jpg' },
+    { id: 'cb350-ignition', name: 'CB350 Points Ignition Kit', brand: 'Honda', fits: 'CB350 / CB360', price: 95, image: '../example-parts-photos/carburetor-vintage-02.jpg' },
+    { id: 'z1-exhaust', name: 'Z1 4-into-1 Exhaust System', brand: 'Kawasaki', fits: 'Z1 / Z900', price: 340, image: '../example-parts-photos/exhaust-system-06.jpg' },
+    { id: 'sr400-downpipe', name: 'SR400 Exhaust Downpipe', brand: 'Yamaha', fits: "SR400 '78–'01", price: 140, image: '../example-parts-photos/exhaust-pipe-05.jpg' },
+    { id: 'xs650-stator', name: 'XS650 Stator Rewind', brand: 'Yamaha', fits: 'XS650, all years', price: 210, image: '../example-parts-photos/carburetor-in-hand-03.jpg' },
+    { id: 'z400fx-seat', name: 'Z400FX Seat Pan (Reproduction)', brand: 'Kawasaki', fits: 'Z400FX', price: 165, image: '../example-parts-photos/air-intake-horn-04.jpg' },
+    { id: 'kz900-forks', name: 'KZ900 Fork Seals & Bushings', brand: 'Kawasaki', fits: 'KZ900 / KZ1000', price: 60, image: '../example-parts-photos/carburetor-brass-01.jpg' },
+    { id: 'gs550-clutch', name: 'GS550 Clutch Basket', brand: 'Suzuki', fits: 'GS550 / GS650', price: 190, image: '../example-parts-photos/carburetor-vintage-02.jpg' },
+    { id: 'gt380-chambers', name: 'GT380 Expansion Chambers (Pair)', brand: 'Suzuki', fits: 'GT380', price: 520, image: '../example-parts-photos/exhaust-system-06.jpg' },
+    { id: 'triumph-carb-kit', name: 'Bonneville T140 Carb Rebuild Kit', brand: 'Triumph', fits: 'T140, 750cc', price: 110, image: '../example-parts-photos/exhaust-pipe-05.jpg' },
+    { id: 'bmw-gasket', name: 'R100 Cylinder Head Gasket Set', brand: 'BMW', fits: 'R100 / R80 airheads', price: 75, image: '../example-parts-photos/carburetor-in-hand-03.jpg' },
+  ];
+
+  goHome = () => { this.setState({ page: 'home', menuOpen: false }); window.scrollTo({ top: 0 }); };
+  goHunt = () => { this.setState({ page: 'hunt', cartOpen: false, menuOpen: false }); window.scrollTo({ top: 0 }); };
+  goParts = () => { this.setState({ page: 'parts', cartOpen: false, menuOpen: false }); window.scrollTo({ top: 0 }); };
+  goRegistration = () => { this.setState({ page: 'registration', cartOpen: false, menuOpen: false }); window.scrollTo({ top: 0 }); };
+  goWorkshop = () => { this.setState({ page: 'workshop', cartOpen: false, menuOpen: false }); window.scrollTo({ top: 0 }); };
+  goContact = () => { this.setState({ page: 'contact', cartOpen: false, menuOpen: false }); window.scrollTo({ top: 0 }); };
+  goCheckout = () => { this.setState({ page: 'checkout', cartOpen: false, menuOpen: false }); window.scrollTo({ top: 0 }); };
+
+  openMenu = () => this.setState({ menuOpen: true, cartOpen: false });
+  closeMenu = () => this.setState({ menuOpen: false });
+  toggleCart = () => this.setState(s => ({ cartOpen: !s.cartOpen, menuOpen: false }));
+  closeCart = () => this.setState({ cartOpen: false });
+  addToCart = (product) => {
+    /* Reserve-only preview — no cart/checkout in the live storefront */
+    window.alert('Reserved (preview): ' + product.name + ' — Eugene will follow up. No payment online.');
+  };
+  incQty = (id) => this.setState(s => ({ cart: s.cart.map(i => i.id === id ? { ...i, qty: i.qty + 1 } : i) }));
+  decQty = (id) => this.setState(s => ({ cart: s.cart.map(i => i.id === id ? { ...i, qty: i.qty - 1 } : i).filter(i => i.qty > 0) }));
+  removeItem = (id) => this.setState(s => ({ cart: s.cart.filter(i => i.id !== id) }));
+
+  huntField(field, value) { this.setState(s => ({ huntForm: { ...s.huntForm, [field]: value } })); }
+  huntNameChange = (e) => this.huntField('name', e.target.value);
+  huntEmailChange = (e) => this.huntField('email', e.target.value);
+  huntMakesChange = (e) => this.huntField('makes', e.target.value);
+  huntYearsChange = (e) => this.huntField('years', e.target.value);
+  huntBudgetChange = (e) => this.huntField('budget', e.target.value);
+  huntNotesChange = (e) => this.huntField('notes', e.target.value);
+  setConditionRide = () => this.huntField('condition', 'Ready to ride');
+  setConditionLight = () => this.huntField('condition', 'Light recommissioning');
+  setConditionFull = () => this.huntField('condition', 'Full restoration project');
+  submitHunt = (e) => { e.preventDefault(); this.setState({ huntSubmitted: true }); window.scrollTo({ top: 0 }); };
+  resetHunt = () => { this.setState({ huntSubmitted: false, huntForm: { name: '', email: '', phone: '', makes: '', years: '', budget: 'Under €5,000', condition: 'Ready to ride', notes: '' } }); };
+
+  partsField(field, value) { this.setState(s => ({ partsForm: { ...s.partsForm, [field]: value } })); }
+  partsNameChange = (e) => this.partsField('name', e.target.value);
+  partsEmailChange = (e) => this.partsField('email', e.target.value);
+  partsMakeChange = (e) => this.partsField('make', e.target.value);
+  partsModelChange = (e) => this.partsField('model', e.target.value);
+  partsYearChange = (e) => this.partsField('year', e.target.value);
+  partsPartChange = (e) => this.partsField('part', e.target.value);
+  partsNotesChange = (e) => this.partsField('notes', e.target.value);
+  partsFileChange = (e) => { const f = e.target.files && e.target.files[0]; this.partsField('fileName', f ? f.name : ''); };
+  setUrgencyNoRush = () => this.partsField('urgency', 'No rush');
+  setUrgencySoon = () => this.partsField('urgency', 'Needed soon');
+  setUrgencyUrgent = () => this.partsField('urgency', 'Urgent');
+  setFilterAll = () => this.setState({ partsFilter: 'All' });
+  setFilterHonda = () => this.setState({ partsFilter: 'Honda' });
+  setFilterYamaha = () => this.setState({ partsFilter: 'Yamaha' });
+  setFilterKawasaki = () => this.setState({ partsFilter: 'Kawasaki' });
+  setFilterSuzuki = () => this.setState({ partsFilter: 'Suzuki' });
+  setFilterTriumph = () => this.setState({ partsFilter: 'Triumph' });
+  setFilterBMW = () => this.setState({ partsFilter: 'BMW' });
+  submitParts = (e) => { e.preventDefault(); this.setState({ partsSubmitted: true }); window.scrollTo({ top: 0 }); };
+  resetParts = () => { this.setState({ partsSubmitted: false, partsForm: { name: '', email: '', make: '', model: '', year: '', part: '', urgency: 'No rush', notes: '', fileName: '' } }); };
+
+  checkoutField(field, value) { this.setState(s => ({ checkoutForm: { ...s.checkoutForm, [field]: value } })); }
+  checkoutNameChange = (e) => this.checkoutField('name', e.target.value);
+  checkoutEmailChange = (e) => this.checkoutField('email', e.target.value);
+  checkoutPhoneChange = (e) => this.checkoutField('phone', e.target.value);
+  checkoutAddressChange = (e) => this.checkoutField('address', e.target.value);
+  checkoutCityChange = (e) => this.checkoutField('city', e.target.value);
+  checkoutPostalChange = (e) => this.checkoutField('postal', e.target.value);
+  checkoutCountryChange = (e) => this.checkoutField('country', e.target.value);
+  submitCheckout = (e) => {
+    e.preventDefault();
+    const orderNumber = 'PW-' + Math.floor(1000 + Math.random() * 9000);
+    this.setState({ checkoutSubmitted: true, orderNumber, cart: [] });
+    window.scrollTo({ top: 0 });
+  };
+  resetCheckout = () => { this.setState({ checkoutSubmitted: false, checkoutForm: { name: '', email: '', phone: '', address: '', city: '', postal: '', country: 'Austria' } }); this.goParts(); };
+
+  regField(field, value) { this.setState(s => ({ regForm: { ...s.regForm, [field]: value } })); }
+  regNameChange = (e) => this.regField('name', e.target.value);
+  regEmailChange = (e) => this.regField('email', e.target.value);
+  regBikeChange = (e) => this.regField('bike', e.target.value);
+  regStatusChange = (e) => this.regField('status', e.target.value);
+  regNotesChange = (e) => this.regField('notes', e.target.value);
+  submitReg = (e) => { e.preventDefault(); this.setState({ regSubmitted: true }); window.scrollTo({ top: 0 }); };
+  resetReg = () => { this.setState({ regSubmitted: false, regForm: { name: '', email: '', bike: '', status: 'Already in Vienna', notes: '' } }); };
+
+  contactField(field, value) { this.setState(s => ({ contactForm: { ...s.contactForm, [field]: value } })); }
+  contactNameChange = (e) => this.contactField('name', e.target.value);
+  contactEmailChange = (e) => this.contactField('email', e.target.value);
+  contactMessageChange = (e) => this.contactField('message', e.target.value);
+  submitContact = (e) => { e.preventDefault(); this.setState({ contactSubmitted: true }); };
+  resetContact = () => { this.setState({ contactSubmitted: false, contactForm: { name: '', email: '', message: '' } }); };
+
+  navStyle(active) {
+    return { fontFamily: "'Arial Black','Helvetica Neue',Arial,sans-serif", fontSize: '14px', textTransform: 'uppercase', letterSpacing: '0.02em', cursor: 'pointer', paddingBottom: '4px', borderBottom: active ? '3px solid #c8202b' : '3px solid transparent' };
+  }
+  drawerLinkStyle(active) {
+    return { borderBottomColor: active ? '#c8202b' : 'transparent' };
+  }
+  chipStyle(active) {
+    return { padding: '9px 18px', border: '2px solid #111111', fontSize: '13px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.03em', cursor: 'pointer', background: active ? '#111111' : 'transparent', color: active ? '#f4f1ea' : '#111111' };
+  }
+  pillStyle(active) {
+    return { padding: '10px 16px', border: '2px solid #111111', fontSize: '13px', cursor: 'pointer', background: active ? '#c8202b' : 'transparent', color: active ? '#f4f1ea' : '#111111', borderColor: active ? '#c8202b' : '#111111' };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const showCatalog = this.props.showSparepartsCatalog ?? true;
+    const confirmationDetail = this.props.confirmationDetail ?? 'detailed';
+    const paymentMode = this.props.paymentMode ?? 'manual';
+
+    const filteredParts = this.partsCatalog
+      .filter(p => s.partsFilter === 'All' || p.brand === s.partsFilter)
+      .map(p => ({ ...p, add: () => this.addToCart(p) }));
+
+    const cart = s.cart.map(i => ({ ...i, lineTotal: i.price * i.qty, inc: () => this.incQty(i.id), dec: () => this.decQty(i.id), remove: () => this.removeItem(i.id) }));
+    const cartCount = s.cart.reduce((sum, i) => sum + i.qty, 0);
+    const cartSubtotal = s.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+    return {
+      page: s.page,
+      isHome: s.page === 'home', isHunt: s.page === 'hunt', isParts: s.page === 'parts', isCheckout: s.page === 'checkout', isRegistration: s.page === 'registration', isWorkshop: s.page === 'workshop', isContact: s.page === 'contact',
+      goHome: this.goHome, goHunt: this.goHunt, goParts: this.goParts, goRegistration: this.goRegistration, goWorkshop: this.goWorkshop, goContact: this.goContact, goCheckout: this.goCheckout,
+      navHomeStyle: this.navStyle(s.page === 'home'), navHuntStyle: this.navStyle(s.page === 'hunt'), navPartsStyle: this.navStyle(s.page === 'parts'), navRegistrationStyle: this.navStyle(s.page === 'registration'), navWorkshopStyle: this.navStyle(s.page === 'workshop'), navContactStyle: this.navStyle(s.page === 'contact'),
+      drawerHomeStyle: this.drawerLinkStyle(s.page === 'home'), drawerHuntStyle: this.drawerLinkStyle(s.page === 'hunt'), drawerPartsStyle: this.drawerLinkStyle(s.page === 'parts'), drawerRegistrationStyle: this.drawerLinkStyle(s.page === 'registration'), drawerWorkshopStyle: this.drawerLinkStyle(s.page === 'workshop'), drawerContactStyle: this.drawerLinkStyle(s.page === 'contact'),
+      menuOpen: s.menuOpen, openMenu: this.openMenu, closeMenu: this.closeMenu,
+      recentHunts: this.pastHunts.slice(0, 3), pastHunts: this.pastHunts,
+
+      cartOpen: s.cartOpen, toggleCart: this.toggleCart, closeCart: this.closeCart,
+      cart, cartCount, cartSubtotal, cartEmpty: cart.length === 0, cartHasItems: cart.length > 0,
+
+      huntForm: s.huntForm, huntSubmitted: s.huntSubmitted, huntNotSubmitted: !s.huntSubmitted,
+      huntNameChange: this.huntNameChange, huntEmailChange: this.huntEmailChange, huntMakesChange: this.huntMakesChange, huntYearsChange: this.huntYearsChange, huntBudgetChange: this.huntBudgetChange, huntNotesChange: this.huntNotesChange,
+      setConditionRide: this.setConditionRide, setConditionLight: this.setConditionLight, setConditionFull: this.setConditionFull,
+      conditionRideStyle: this.pillStyle(s.huntForm.condition === 'Ready to ride'),
+      conditionLightStyle: this.pillStyle(s.huntForm.condition === 'Light recommissioning'),
+      conditionFullStyle: this.pillStyle(s.huntForm.condition === 'Full restoration project'),
+      submitHunt: this.submitHunt, resetHunt: this.resetHunt,
+      showHuntSummary: confirmationDetail === 'detailed',
+
+      showCatalog,
+      chipAllStyle: this.chipStyle(s.partsFilter === 'All'), chipHondaStyle: this.chipStyle(s.partsFilter === 'Honda'), chipYamahaStyle: this.chipStyle(s.partsFilter === 'Yamaha'), chipKawasakiStyle: this.chipStyle(s.partsFilter === 'Kawasaki'), chipSuzukiStyle: this.chipStyle(s.partsFilter === 'Suzuki'), chipTriumphStyle: this.chipStyle(s.partsFilter === 'Triumph'), chipBMWStyle: this.chipStyle(s.partsFilter === 'BMW'),
+      setFilterAll: this.setFilterAll, setFilterHonda: this.setFilterHonda, setFilterYamaha: this.setFilterYamaha, setFilterKawasaki: this.setFilterKawasaki, setFilterSuzuki: this.setFilterSuzuki, setFilterTriumph: this.setFilterTriumph, setFilterBMW: this.setFilterBMW,
+      filteredParts,
+      partsForm: s.partsForm, partsSubmitted: s.partsSubmitted, partsNotSubmitted: !s.partsSubmitted,
+      partsNameChange: this.partsNameChange, partsEmailChange: this.partsEmailChange, partsMakeChange: this.partsMakeChange, partsModelChange: this.partsModelChange, partsYearChange: this.partsYearChange, partsPartChange: this.partsPartChange, partsFileChange: this.partsFileChange,
+      setUrgencyNoRush: this.setUrgencyNoRush, setUrgencySoon: this.setUrgencySoon, setUrgencyUrgent: this.setUrgencyUrgent,
+      urgencyNoRushStyle: this.pillStyle(s.partsForm.urgency === 'No rush'), urgencySoonStyle: this.pillStyle(s.partsForm.urgency === 'Needed soon'), urgencyUrgentStyle: this.pillStyle(s.partsForm.urgency === 'Urgent'),
+      submitParts: this.submitParts, resetParts: this.resetParts,
+      showPartsSummary: confirmationDetail === 'detailed',
+
+      checkoutForm: s.checkoutForm, checkoutSubmitted: s.checkoutSubmitted, checkoutNotSubmitted: !s.checkoutSubmitted, orderNumber: s.orderNumber,
+      checkoutNameChange: this.checkoutNameChange, checkoutEmailChange: this.checkoutEmailChange, checkoutPhoneChange: this.checkoutPhoneChange, checkoutAddressChange: this.checkoutAddressChange, checkoutCityChange: this.checkoutCityChange, checkoutPostalChange: this.checkoutPostalChange, checkoutCountryChange: this.checkoutCountryChange,
+      submitCheckout: this.submitCheckout, resetCheckout: this.resetCheckout,
+      isPaymentManual: paymentMode === 'manual', isPaymentStripe: paymentMode === 'stripe',
+
+      regForm: s.regForm, regSubmitted: s.regSubmitted, regNotSubmitted: !s.regSubmitted,
+      regNameChange: this.regNameChange, regEmailChange: this.regEmailChange, regBikeChange: this.regBikeChange, regStatusChange: this.regStatusChange, regNotesChange: this.regNotesChange,
+      submitReg: this.submitReg, resetReg: this.resetReg,
+
+      contactForm: s.contactForm, contactSubmitted: s.contactSubmitted, contactNotSubmitted: !s.contactSubmitted,
+      contactNameChange: this.contactNameChange, contactEmailChange: this.contactEmailChange, contactMessageChange: this.contactMessageChange,
+      submitContact: this.submitContact, resetContact: this.resetContact,
+    };
+  }
+}
+</script>
+</body>
+</html>
