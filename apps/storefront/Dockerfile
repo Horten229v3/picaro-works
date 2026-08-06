@@ -1,22 +1,23 @@
-# Build from repo root. Uses package-lock.json (fewer registry hits than bare npm install).
+# Storefront image — built on GitHub Actions (repo root context).
 
-FROM node:20-bookworm-slim AS base
+FROM node:20-bookworm-slim AS pruner
+WORKDIR /app
+RUN npm install -g turbo@2
+COPY . .
+RUN turbo prune @dtc/storefront --docker
+
+FROM node:20-bookworm-slim AS deps
 WORKDIR /app
 RUN npm config set fetch-retries 5 \
   && npm config set fetch-retry-mintimeout 20000 \
   && npm config set fetch-retry-maxtimeout 120000
+COPY --from=pruner /app/out/json/ .
+RUN npm ci
 
-FROM base AS deps
-COPY package.json package-lock.json .npmrc ./
-COPY apps/backend/package.json ./apps/backend/
-COPY apps/storefront/package.json ./apps/storefront/
-RUN npm ci || (sleep 45 && npm ci) || (sleep 90 && npm ci)
-
-FROM base AS builder
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY package.json package-lock.json .npmrc turbo.json ./
-COPY apps/storefront ./apps/storefront
-COPY apps/backend/package.json ./apps/backend/package.json
+COPY --from=pruner /app/out/full/ .
 
 ARG NEXT_PUBLIC_MEDUSA_BACKEND_URL
 ARG NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
@@ -29,13 +30,13 @@ ENV NEXT_PUBLIC_DEFAULT_REGION=$NEXT_PUBLIC_DEFAULT_REGION
 
 RUN npm run build --workspace=@dtc/storefront
 
-FROM base AS runner
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/package.json /app/package-lock.json /app/.npmrc ./
+COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/apps/storefront ./apps/storefront
-COPY --from=builder /app/apps/backend/package.json ./apps/backend/package.json
 WORKDIR /app/apps/storefront
 EXPOSE 3000
 CMD ["sh", "-c", "npx next start -p ${PORT:-3000}"]

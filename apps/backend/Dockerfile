@@ -1,6 +1,13 @@
-# Build from repo root. Uses package-lock.json (fewer registry hits than bare npm install).
+# Backend image — built on GitHub Actions (repo root context).
+# turbo prune keeps the install to @dtc/backend only (no Next.js).
 
-FROM node:20-bookworm-slim AS base
+FROM node:20-bookworm-slim AS pruner
+WORKDIR /app
+RUN npm install -g turbo@2
+COPY . .
+RUN turbo prune @dtc/backend --docker
+
+FROM node:20-bookworm-slim AS deps
 WORKDIR /app
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ \
@@ -8,27 +15,23 @@ RUN apt-get update \
   && npm config set fetch-retries 5 \
   && npm config set fetch-retry-mintimeout 20000 \
   && npm config set fetch-retry-maxtimeout 120000
+COPY --from=pruner /app/out/json/ .
+RUN npm ci
 
-FROM base AS deps
-COPY package.json package-lock.json .npmrc ./
-COPY apps/backend/package.json ./apps/backend/
-COPY apps/storefront/package.json ./apps/storefront/
-RUN npm ci || (sleep 45 && npm ci) || (sleep 90 && npm ci)
-
-FROM base AS builder
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY package.json package-lock.json .npmrc turbo.json ./
-COPY apps/backend ./apps/backend
-COPY apps/storefront/package.json ./apps/storefront/package.json
+COPY --from=pruner /app/out/full/ .
 RUN npm run build --workspace=@dtc/backend
 
-FROM base AS runner
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=9000
+# Medusa v2 needs TypeScript at runtime — keep full node_modules (no prune --omit=dev).
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/package.json /app/package-lock.json /app/.npmrc ./
+COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/apps/backend ./apps/backend
-COPY --from=builder /app/apps/storefront/package.json ./apps/storefront/package.json
 WORKDIR /app/apps/backend
 EXPOSE 9000
 CMD ["npx", "medusa", "start"]

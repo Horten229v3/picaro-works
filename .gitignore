@@ -57,4 +57,5 @@ yarn-error.log*
 .Trashes
 ehthumbs.db
 Thumbs.db
-**/.DS_Store
+**/.DS_Storeout
+out
