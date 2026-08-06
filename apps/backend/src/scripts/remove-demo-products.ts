@@ -59,7 +59,7 @@ export default async function removeDemoProducts({
   })
 
   const orphanOptions = (options || []).filter(
-    (o: { product_id: string | null }) => !o.product_id
+    (o) => !(o as { product_id?: string | null }).product_id
   )
 
   if (orphanOptions.length) {
@@ -68,7 +68,7 @@ export default async function removeDemoProducts({
     }
 
     await deleteProductOptionsWorkflow(container).run({
-      input: { ids: orphanOptions.map((o: { id: string }) => o.id) },
+      input: { ids: orphanOptions.map((o) => o.id) },
     })
 
     logger.info(`Removed ${orphanOptions.length} orphaned demo option(s).`)
