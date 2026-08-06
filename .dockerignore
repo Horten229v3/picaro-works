@@ -12,9 +12,7 @@
 **/.env.*
 !**/.env.template
 design-handover
-agent-transcripts
 *.md
-!PROJECT.md
 apps/backend/uploads
 apps/storefront/.vercel
 **/*.log
