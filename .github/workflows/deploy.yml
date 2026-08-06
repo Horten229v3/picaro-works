@@ -11,20 +11,18 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  # GHCR requires lowercase image names
   BACKEND_IMAGE: ghcr.io/horten229v3/picaro-works-backend
   STOREFRONT_IMAGE: ghcr.io/horten229v3/picaro-works-storefront
 
 jobs:
-  build-backend:
-    name: Build backend image
+  # Single job = one runner (more reliable on free/private Actions capacity).
+  build-and-deploy:
+    name: Build images and deploy
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       packages: write
-    outputs:
-      image: ${{ steps.meta.outputs.image }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,68 +34,37 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Image tags
-        id: meta
-        run: |
-          echo "image=${BACKEND_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-          echo "latest=${BACKEND_IMAGE}:latest" >> "$GITHUB_OUTPUT"
-
-      - uses: docker/build-push-action@v6
+      - name: Build and push backend
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/backend/Dockerfile
           push: true
           tags: |
-            ${{ steps.meta.outputs.image }}
-            ${{ steps.meta.outputs.latest }}
+            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+            ${{ env.BACKEND_IMAGE }}:latest
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
-      - name: Make package public (Railway can pull without a token)
+      - name: Make backend package public
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api \
-            --method PUT \
+          gh api --method PUT \
             -H "Accept: application/vnd.github+json" \
             "/user/packages/container/picaro-works-backend/visibility" \
             -f visibility=public
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  build-storefront:
-    name: Build storefront image
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      packages: write
-    outputs:
-      image: ${{ steps.meta.outputs.image }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: docker/setup-buildx-action@v3
-
-      - uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Image tags
-        id: meta
-        run: |
-          echo "image=${STOREFRONT_IMAGE}:${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-          echo "latest=${STOREFRONT_IMAGE}:latest" >> "$GITHUB_OUTPUT"
-
-      - uses: docker/build-push-action@v6
+      - name: Build and push storefront
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: apps/storefront/Dockerfile
           push: true
           tags: |
-            ${{ steps.meta.outputs.image }}
-            ${{ steps.meta.outputs.latest }}
+            ${{ env.STOREFRONT_IMAGE }}:${{ github.sha }}
+            ${{ env.STOREFRONT_IMAGE }}:latest
           build-args: |
             NEXT_PUBLIC_MEDUSA_BACKEND_URL=${{ vars.NEXT_PUBLIC_MEDUSA_BACKEND_URL || 'https://backend-production-3d6f.up.railway.app' }}
             NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${{ secrets.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || 'pk_placeholder_replace_after_deploy' }}
@@ -106,27 +73,21 @@ jobs:
           cache-from: type=gha,scope=storefront
           cache-to: type=gha,mode=max,scope=storefront
 
-      - name: Make package public (Railway can pull without a token)
+      - name: Make storefront package public
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh api \
-            --method PUT \
+          gh api --method PUT \
             -H "Accept: application/vnd.github+json" \
             "/user/packages/container/picaro-works-storefront/visibility" \
             -f visibility=public
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  deploy:
-    name: Point Railway at new images
-    needs: [build-backend, build-storefront]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Update Railway image sources and deploy
+      - name: Point Railway at new images
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          BACKEND_IMAGE: ${{ needs.build-backend.outputs.image }}
-          STOREFRONT_IMAGE: ${{ needs.build-storefront.outputs.image }}
+          BACKEND_IMAGE_REF: ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+          STOREFRONT_IMAGE_REF: ${{ env.STOREFRONT_IMAGE }}:${{ github.sha }}
           BACKEND_SERVICE_ID: a515976c-9e0d-4010-988f-da8b4e21f5c6
           STOREFRONT_SERVICE_ID: 937092ac-b827-4298-8df4-cc72ffa808f9
           ENVIRONMENT_ID: c19a7b8d-5424-4666-a985-eb24d154b04c
@@ -138,11 +99,10 @@ jobs:
           fi
 
           gql() {
-            local payload="$1"
             curl -sS https://backboard.railway.com/graphql/v2 \
               -H "Authorization: Bearer ${RAILWAY_TOKEN}" \
               -H "Content-Type: application/json" \
-              -d "$payload"
+              -d "$1"
           }
 
           update_and_deploy() {
@@ -158,6 +118,10 @@ jobs:
               --arg image "$image" \
               '{query:"mutation($serviceId:String!,$environmentId:String,$image:String!){serviceInstanceUpdate(serviceId:$serviceId,environmentId:$environmentId,input:{source:{image:$image},dockerfilePath:null,buildCommand:null,startCommand:null})}",variables:{serviceId:$sid,environmentId:$eid,image:$image}}')")
             echo "$update" | jq .
+            if echo "$update" | jq -e '.errors' >/dev/null 2>&1; then
+              echo "Railway update failed for ${name}"
+              exit 1
+            fi
 
             echo "Triggering ${name} deploy"
             local deploy
@@ -166,7 +130,11 @@ jobs:
               --arg eid "$ENVIRONMENT_ID" \
               '{query:"mutation($serviceId:String!,$environmentId:String!){serviceInstanceDeployV2(serviceId:$serviceId,environmentId:$environmentId)}",variables:{serviceId:$sid,environmentId:$eid}}')")
             echo "$deploy" | jq .
+            if echo "$deploy" | jq -e '.errors' >/dev/null 2>&1; then
+              echo "Railway deploy failed for ${name}"
+              exit 1
+            fi
           }
 
-          update_and_deploy "$BACKEND_SERVICE_ID" "$BACKEND_IMAGE" "backend"
-          update_and_deploy "$STOREFRONT_SERVICE_ID" "$STOREFRONT_IMAGE" "storefront"
+          update_and_deploy "$BACKEND_SERVICE_ID" "$BACKEND_IMAGE_REF" "backend"
+          update_and_deploy "$STOREFRONT_SERVICE_ID" "$STOREFRONT_IMAGE_REF" "storefront"
