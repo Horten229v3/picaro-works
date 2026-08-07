@@ -5,6 +5,10 @@ import { getCacheOptions } from "./cookies"
 export const listCategories = async (query?: Record<string, unknown>) => {
   const next = {
     ...(await getCacheOptions("categories")),
+    // See the matching comment in lib/data/products.ts — category edits made
+    // directly on the backend need a time limit here too, or they'd never
+    // show up without a manual revalidateTag call.
+    revalidate: 60,
   }
 
   const limit = query?.limit || 100

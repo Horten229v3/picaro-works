@@ -58,6 +58,13 @@ export const listProducts = async ({
 
   const next = {
     ...(await getCacheOptions("products")),
+    // Catalog edits happen directly on the backend (admin UI, `medusa exec`
+    // scripts) rather than through storefront actions, so nothing calls
+    // revalidateTag("products") when they happen. Without a time limit,
+    // `force-cache` would keep serving stale product data (thumbnails,
+    // prices, stock) indefinitely. A short window keeps the cache useful
+    // while letting backend-side edits show up on their own.
+    revalidate: 60,
   }
 
   return sdk.client
