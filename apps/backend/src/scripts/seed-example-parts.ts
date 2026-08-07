@@ -140,7 +140,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "GT380",
     description:
       "Pair of expansion chambers for the GT380 triple. Correct bends, solid welds, surface rust only. These change the whole character of the bike.",
-    image: "exhaust-system-chrome-12.jpg",
+    image: "expansion-chambers-pair-15.jpg",
     sku: "PW-GT380-CHAMBERS",
     priceEur: 520,
   },

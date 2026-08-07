@@ -25,7 +25,7 @@ const HANDLE_TO_IMAGE: Record<string, string> = {
   "z400fx-seat-pan": "leather-seat-stitch-09.jpg",
   "kz900-fork-seals-bushings": "fork-suspension-10.jpg",
   "gs550-clutch-basket": "engine-parts-restoration-11.jpg",
-  "gt380-expansion-chambers": "exhaust-system-chrome-12.jpg",
+  "gt380-expansion-chambers": "expansion-chambers-pair-15.jpg",
   "bonneville-t140-carb-rebuild-kit": "carburetor-vintage-02.jpg",
   "r100-cylinder-head-gasket-set": "engine-gasket-part-13.jpg",
 }
