@@ -41,6 +41,9 @@ export default async function ProductPreview({
             {product.title}
           </div>
         </LocalizedClientLink>
+        {typeof product.metadata?.fits === "string" && product.metadata.fits && (
+          <p className="text-sm text-ink/70">Fits {product.metadata.fits}</p>
+        )}
         <div className="flex-1" />
         {cheapestPrice && (
           <div className="font-display font-black text-[17px] text-brandred">

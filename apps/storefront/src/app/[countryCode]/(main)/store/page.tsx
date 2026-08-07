@@ -12,6 +12,7 @@ export const metadata: Metadata = {
 type StorePageSearchParams = Record<string, string | string[] | undefined> & {
   sortBy?: SortOptions
   page?: string
+  brand?: string
   optionValueIds?: string | string[]
 }
 
@@ -23,15 +24,16 @@ type Params = {
 }
 
 export default async function StorePage(props: Params) {
-  const params = await props.params;
-  const searchParams = await props.searchParams;
-  const { sortBy, page } = searchParams
+  const params = await props.params
+  const searchParams = await props.searchParams
+  const { sortBy, page, brand } = searchParams
   const optionValueIds = parseOptionValueIds(searchParams)
 
   return (
     <StoreTemplate
       sortBy={sortBy}
       page={page}
+      brand={brand}
       countryCode={params.countryCode}
       optionValueIds={optionValueIds}
     />

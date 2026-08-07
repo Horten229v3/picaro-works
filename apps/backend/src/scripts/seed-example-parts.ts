@@ -1,17 +1,10 @@
 /**
- * TEMPORARY LAYOUT-PREVIEW SEED — NOT REAL INVENTORY.
+ * Seeds the Spare Parts catalog from design-handover/v1 (11 placeholder SKUs).
  *
- * Creates six example spare-part products so the Spare Parts cards can be
- * reviewed with real photos instead of the striped placeholders.
- *
- * The photos are free-license Unsplash images kept in
- * `design-handover/example-parts-photos/` (mirrored into the storefront's
- * `public/example-parts/`). They are generic motorcycle-part stock photos —
- * they are NOT photographs of parts Picaro Works actually holds, and the
- * titles, fitment, prices, and descriptions below are invented placeholders.
- *
- * Do not mistake any of this for real listing data. Replace every product and
- * every photo before this site goes anywhere near production.
+ * Photos are free-license Unsplash images in storefront `public/example-parts/`.
+ * Titles, fitment, brands, and prices are invented placeholders for layout —
+ * not photographs of parts Picaro Works actually holds. Replace before treating
+ * this as real inventory.
  *
  * Run with:  npx medusa exec ./src/scripts/seed-example-parts.ts
  */
@@ -20,73 +13,168 @@ import {
   ContainerRegistrationKeys,
   ProductStatus,
 } from "@medusajs/framework/utils"
-import { createProductsWorkflow } from "@medusajs/medusa/core-flows"
+import {
+  createProductCategoriesWorkflow,
+  createProductsWorkflow,
+} from "@medusajs/medusa/core-flows"
 
 type ExamplePart = {
   title: string
   handle: string
+  brand: string
+  fits: string
   description: string
   image: string
   sku: string
   priceEur: number
 }
 
+/** Public origin for part photos served by the Next.js storefront. */
+const STOREFRONT_ORIGIN =
+  process.env.STOREFRONT_URL?.replace(/\/$/, "") ||
+  process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "") ||
+  "https://picaro-works.at"
+
+const BRANDS = [
+  "Honda",
+  "Yamaha",
+  "Kawasaki",
+  "Suzuki",
+  "Triumph",
+  "BMW",
+] as const
+
 const EXAMPLE_PARTS: ExamplePart[] = [
   {
     title: "CB750 Carburetor Set (Keihin)",
     handle: "cb750-carburetor-set",
+    brand: "Honda",
+    fits: "CB750 K0–K6",
     description:
-      "Matched set of four Keihin carburettors off an early CB750. Bodies are clean with no stripped threads, slides move freely. Rebuilt with new gaskets, floats and needle valves before it ships. Fits CB750 K0–K6.",
-    image: "/example-parts/carburetor-brass-01.jpg",
-    sku: "EXAMPLE-CB750-CARB",
+      "Matched set of four Keihin carburettors off an early CB750. Bodies are clean with no stripped threads, slides move freely. Rebuilt with new gaskets, floats and needle valves before it ships.",
+    image: "carburetor-brass-01.jpg",
+    sku: "PW-CB750-CARB",
     priceEur: 480,
   },
   {
-    title: "Vintage Amal Carburettor Body",
-    handle: "vintage-amal-carburettor-body",
+    title: "CB350 Points Ignition Kit",
+    handle: "cb350-points-ignition-kit",
+    brand: "Honda",
+    fits: "CB350 / CB360",
     description:
-      "Cast alloy Amal body with the original bellmouth intact, pulled from a running machine. Some honest patina on the outside, bore is unworn. Suits pre-unit British singles and twins.",
-    image: "/example-parts/carburetor-vintage-02.jpg",
-    sku: "EXAMPLE-AMAL-BODY",
-    priceEur: 265,
+      "Complete points ignition kit for the small Honda twins — condensers, points, and base plate. Straightforward roadside-to-running swap when the spark goes intermittent.",
+    image: "carburetor-vintage-02.jpg",
+    sku: "PW-CB350-POINTS",
+    priceEur: 95,
   },
   {
-    title: "Mikuni VM-Series Carburettor, Serviced",
-    handle: "mikuni-vm-carburettor-serviced",
+    title: "Z1 4-into-1 Exhaust System",
+    handle: "z1-4-into-1-exhaust",
+    brand: "Kawasaki",
+    fits: "Z1 / Z900",
     description:
-      "Single Mikuni VM slide carb, stripped, ultrasonically cleaned and reassembled with a fresh jet kit. Throttle action is smooth, float bowl seals renewed. A straightforward swap for most Japanese singles.",
-    image: "/example-parts/carburetor-in-hand-03.jpg",
-    sku: "EXAMPLE-MIKUNI-VM",
+      "Four-into-one system for the big Kawasaki fours. Headers are straight, collector is clean, can has removable baffles. Louder than stock, lighter on the scale.",
+    image: "exhaust-system-06.jpg",
+    sku: "PW-Z1-EXHAUST",
+    priceEur: 340,
+  },
+  {
+    title: "SR400 Exhaust Downpipe",
+    handle: "sr400-exhaust-downpipe",
+    brand: "Yamaha",
+    fits: "SR400 '78–'01",
+    description:
+      "Single downpipe for the SR400 single. Flange is true, no cracks at the welds. Pair with your preferred silencer.",
+    image: "exhaust-pipe-05.jpg",
+    sku: "PW-SR400-DOWNPIPE",
+    priceEur: 140,
+  },
+  {
+    title: "XS650 Stator Rewind",
+    handle: "xs650-stator-rewind",
+    brand: "Yamaha",
+    fits: "XS650, all years",
+    description:
+      "Rewound stator for the XS650 — fresh windings, tested output. The usual fix when charging voltage starts drifting and the battery cooks itself.",
+    image: "carburetor-in-hand-03.jpg",
+    sku: "PW-XS650-STATOR",
+    priceEur: 210,
+  },
+  {
+    title: "Z400FX Seat Pan (Reproduction)",
+    handle: "z400fx-seat-pan",
+    brand: "Kawasaki",
+    fits: "Z400FX",
+    description:
+      "Reproduction seat pan for the Z400FX. Mounts line up with the stock brackets; cover not included — bring your own foam and vinyl.",
+    image: "air-intake-horn-04.jpg",
+    sku: "PW-Z400FX-SEAT",
+    priceEur: 165,
+  },
+  {
+    title: "KZ900 Fork Seals & Bushings",
+    handle: "kz900-fork-seals-bushings",
+    brand: "Kawasaki",
+    fits: "KZ900 / KZ1000",
+    description:
+      "Seal and bushing kit for the big Kawasaki fork tubes. Enough for both legs. The cheap way to stop the oily sock look on the lower tubes.",
+    image: "carburetor-brass-01.jpg",
+    sku: "PW-KZ900-FORK",
+    priceEur: 60,
+  },
+  {
+    title: "GS550 Clutch Basket",
+    handle: "gs550-clutch-basket",
+    brand: "Suzuki",
+    fits: "GS550 / GS650",
+    description:
+      "Clutch basket off a GS550/650. Dogs are unworn, basket fingers are straight. Ready to take a fresh plate pack.",
+    image: "carburetor-vintage-02.jpg",
+    sku: "PW-GS550-CLUTCH",
     priceEur: 190,
   },
   {
-    title: "Velocity Stack & Mesh Filter",
-    handle: "velocity-stack-mesh-filter",
+    title: "GT380 Expansion Chambers (Pair)",
+    handle: "gt380-expansion-chambers",
+    brand: "Suzuki",
+    fits: "GT380",
     description:
-      "Polished alloy intake horn with a fitted mesh screen — the usual pairing when you drop the airbox and want something that still keeps grit out. Clamps to standard 32–36mm intakes.",
-    image: "/example-parts/air-intake-horn-04.jpg",
-    sku: "EXAMPLE-VELOCITY-STACK",
-    priceEur: 85,
+      "Pair of expansion chambers for the GT380 triple. Correct bends, solid welds, surface rust only. These change the whole character of the bike.",
+    image: "exhaust-system-06.jpg",
+    sku: "PW-GT380-CHAMBERS",
+    priceEur: 520,
   },
   {
-    title: "Twin Slip-On Silencers (Pair)",
-    handle: "twin-slip-on-silencers",
+    title: "Bonneville T140 Carb Rebuild Kit",
+    handle: "bonneville-t140-carb-rebuild-kit",
+    brand: "Triumph",
+    fits: "T140, 750cc",
     description:
-      "Pair of slip-on cans with carbon end caps and a stainless mid-section. Baffles are removable. Marks on the heat shields from fitment, nothing structural.",
-    image: "/example-parts/exhaust-pipe-05.jpg",
-    sku: "EXAMPLE-TWIN-SLIPONS",
-    priceEur: 540,
+      "Full rebuild kit for the T140 Amals — gaskets, needles, jets, float valves. Enough for both carbs on a twin.",
+    image: "exhaust-pipe-05.jpg",
+    sku: "PW-T140-CARB-KIT",
+    priceEur: 110,
   },
   {
-    title: "Titanium Slip-On Muffler",
-    handle: "titanium-slip-on-muffler",
+    title: "R100 Cylinder Head Gasket Set",
+    handle: "r100-cylinder-head-gasket-set",
+    brand: "BMW",
+    fits: "R100 / R80 airheads",
     description:
-      "Single titanium slip-on, carbon tip, factory bracket included. Weighs a fraction of the stock unit and picks up a noticeably harder note above half throttle. Clamp diameter 60mm.",
-    image: "/example-parts/exhaust-system-06.jpg",
-    sku: "EXAMPLE-TI-MUFFLER",
-    priceEur: 620,
+      "Head gasket set for the airhead boxers. Fresh paper and seals for a top-end reseal after a valve job or leak-down scare.",
+    image: "carburetor-in-hand-03.jpg",
+    sku: "PW-R100-GASKET",
+    priceEur: 75,
   },
 ]
+
+function brandHandle(brand: string) {
+  return brand.toLowerCase()
+}
+
+function imageUrl(filename: string) {
+  return `${STOREFRONT_ORIGIN}/example-parts/${filename}`
+}
 
 export default async function seedExampleParts({
   container,
@@ -96,7 +184,9 @@ export default async function seedExampleParts({
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
 
-  logger.info("Seeding EXAMPLE spare parts (layout preview only)...")
+  logger.info(
+    `Seeding spare parts catalog (images from ${STOREFRONT_ORIGIN}/example-parts/)...`
+  )
 
   const { data: salesChannels } = await query.graph({
     entity: "sales_channel",
@@ -118,43 +208,91 @@ export default async function seedExampleParts({
   const salesChannelId = salesChannels[0].id
   const shippingProfileId = shippingProfiles[0].id
 
-  const { data: existing } = await query.graph({
+  const { data: existingCategories } = await query.graph({
+    entity: "product_category",
+    fields: ["id", "name", "handle"],
+  })
+
+  const categoriesByHandle = new Map<string, string>(
+    (existingCategories || []).map((c: { id: string; handle: string }) => [
+      c.handle,
+      c.id,
+    ])
+  )
+
+  const brandsToCreate = BRANDS.filter(
+    (brand) => !categoriesByHandle.has(brandHandle(brand))
+  )
+
+  if (brandsToCreate.length) {
+    const { result: created } = await createProductCategoriesWorkflow(
+      container
+    ).run({
+      input: {
+        product_categories: brandsToCreate.map((name) => ({
+          name,
+          handle: brandHandle(name),
+          is_active: true,
+          is_internal: false,
+        })),
+      },
+    })
+
+    for (const cat of created) {
+      categoriesByHandle.set(cat.handle, cat.id)
+      logger.info(`Created brand category: ${cat.name}`)
+    }
+  }
+
+  const { data: existingProducts } = await query.graph({
     entity: "product",
     fields: ["id", "handle"],
   })
-  const existingHandles = new Set(existing?.map((p: { handle: string }) => p.handle))
+  const existingHandles = new Set(
+    (existingProducts || []).map((p: { handle: string }) => p.handle)
+  )
 
   const toCreate = EXAMPLE_PARTS.filter((p) => !existingHandles.has(p.handle))
 
   if (!toCreate.length) {
-    logger.info("Example parts already exist — nothing to create.")
+    logger.info("Spare parts already exist — nothing to create.")
     return
   }
 
   await createProductsWorkflow(container).run({
     input: {
-      products: toCreate.map((part) => ({
-        title: part.title,
-        handle: part.handle,
-        description: part.description,
-        status: ProductStatus.PUBLISHED,
-        shipping_profile_id: shippingProfileId,
-        images: [{ url: part.image }],
-        thumbnail: part.image,
-        options: [{ title: "Type", values: ["Standard"] }],
-        variants: [
-          {
-            title: "Standard",
-            sku: part.sku,
-            manage_inventory: false,
-            options: { Type: "Standard" },
-            prices: [{ amount: part.priceEur, currency_code: "eur" }],
+      products: toCreate.map((part) => {
+        const categoryId = categoriesByHandle.get(brandHandle(part.brand))
+        const url = imageUrl(part.image)
+
+        return {
+          title: part.title,
+          handle: part.handle,
+          description: part.description,
+          status: ProductStatus.PUBLISHED,
+          shipping_profile_id: shippingProfileId,
+          category_ids: categoryId ? [categoryId] : [],
+          images: [{ url }],
+          thumbnail: url,
+          metadata: {
+            brand: part.brand,
+            fits: part.fits,
           },
-        ],
-        sales_channels: [{ id: salesChannelId }],
-      })),
+          options: [{ title: "Condition", values: ["Used"] }],
+          variants: [
+            {
+              title: "Used",
+              sku: part.sku,
+              manage_inventory: false,
+              options: { Condition: "Used" },
+              prices: [{ amount: part.priceEur, currency_code: "eur" }],
+            },
+          ],
+          sales_channels: [{ id: salesChannelId }],
+        }
+      }),
     },
   })
 
-  logger.info(`Created ${toCreate.length} example spare-part products.`)
+  logger.info(`Created ${toCreate.length} spare-part product(s).`)
 }

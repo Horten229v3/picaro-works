@@ -1,26 +1,24 @@
 /**
  * Removes Medusa's seeded demo apparel products (T-Shirt, Sweatshirt, Shorts,
- * Sweatpants) from the store, plus the shared Size/Color product options they
- * were built on — those are standalone records that survive product deletion
- * and would otherwise keep showing up as empty apparel filters in the Spare
- * Parts sidebar.
+ * Sweatpants), their Shirts/Sweatshirts/Pants/Merch categories, and the shared
+ * Size/Color product options — leftover from `create-medusa-app --seed`.
  *
- * These came from `create-medusa-app --seed` and have nothing to do with Picaro
- * Works. Everything else the initial seed created — regions, sales channel,
- * shipping profile, publishable key — is left untouched, since the store still
- * depends on it.
+ * Everything else the initial seed created — regions, sales channel, shipping
+ * profile, publishable key — is left untouched.
  *
  * Run with:  npx medusa exec ./src/scripts/remove-demo-products.ts
  */
 import { MedusaContainer } from "@medusajs/framework"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import {
-  deleteProductsWorkflow,
+  deleteProductCategoriesWorkflow,
   deleteProductOptionsWorkflow,
+  deleteProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
 
 const DEMO_HANDLES = ["t-shirt", "sweatshirt", "shorts", "sweatpants"]
 const DEMO_OPTION_TITLES = ["Size", "Color"]
+const DEMO_CATEGORY_HANDLES = ["shirts", "sweatshirts", "pants", "merch"]
 
 export default async function removeDemoProducts({
   container,
@@ -48,6 +46,26 @@ export default async function removeDemoProducts({
     logger.info(`Removed ${products.length} Medusa demo product(s).`)
   } else {
     logger.info("No Medusa demo products found — nothing to remove.")
+  }
+
+  const { data: categories } = await query.graph({
+    entity: "product_category",
+    fields: ["id", "name", "handle"],
+    filters: { handle: DEMO_CATEGORY_HANDLES },
+  })
+
+  if (categories?.length) {
+    for (const c of categories) {
+      logger.info(`Removing demo category: ${c.name} (${c.handle})`)
+    }
+
+    await deleteProductCategoriesWorkflow(container).run({
+      input: { ids: categories.map((c: { id: string }) => c.id) },
+    })
+
+    logger.info(`Removed ${categories.length} demo categor${categories.length === 1 ? "y" : "ies"}.`)
+  } else {
+    logger.info("No demo apparel categories found.")
   }
 
   // The apparel Size/Color options were created standalone in the initial seed
