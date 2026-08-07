@@ -37,6 +37,6 @@ ENV PORT=3000
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/apps/storefront ./apps/storefront
-WORKDIR /app/apps/storefront
 EXPOSE 3000
-CMD ["sh", "-c", "npx next start -p ${PORT:-3000}"]
+# Keep WORKDIR at monorepo root so Railway startCommand and npm workspaces match backend.
+CMD ["npm", "run", "start", "--workspace=@dtc/storefront"]
