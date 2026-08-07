@@ -54,7 +54,7 @@ export async function submitInquiry(
     .join("")
 
   const { error } = await resend.emails.send({
-    from: `Picaro Works Storefront <${from}>`,
+    from,
     to,
     replyTo: fields.email || undefined,
     subject: INQUIRY_SUBJECTS[type],
