@@ -60,7 +60,7 @@ export default async function removeDemoProducts({
     }
 
     await deleteProductCategoriesWorkflow(container).run({
-      input: { ids: categories.map((c: { id: string }) => c.id) },
+      input: categories.map((c: { id: string }) => c.id),
     })
 
     logger.info(`Removed ${categories.length} demo categor${categories.length === 1 ? "y" : "ies"}.`)
