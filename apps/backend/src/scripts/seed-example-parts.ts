@@ -63,7 +63,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "CB350 / CB360",
     description:
       "Complete points ignition kit for the small Honda twins — condensers, points, and base plate. Straightforward roadside-to-running swap when the spark goes intermittent.",
-    image: "carburetor-vintage-02.jpg",
+    image: "ignition-spark-plug-07.jpg",
     sku: "PW-CB350-POINTS",
     priceEur: 95,
   },
@@ -96,7 +96,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "XS650, all years",
     description:
       "Rewound stator for the XS650 — fresh windings, tested output. The usual fix when charging voltage starts drifting and the battery cooks itself.",
-    image: "carburetor-in-hand-03.jpg",
+    image: "stator-rotor-coil-08.jpg",
     sku: "PW-XS650-STATOR",
     priceEur: 210,
   },
@@ -107,7 +107,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "Z400FX",
     description:
       "Reproduction seat pan for the Z400FX. Mounts line up with the stock brackets; cover not included — bring your own foam and vinyl.",
-    image: "air-intake-horn-04.jpg",
+    image: "leather-seat-stitch-09.jpg",
     sku: "PW-Z400FX-SEAT",
     priceEur: 165,
   },
@@ -118,7 +118,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "KZ900 / KZ1000",
     description:
       "Seal and bushing kit for the big Kawasaki fork tubes. Enough for both legs. The cheap way to stop the oily sock look on the lower tubes.",
-    image: "carburetor-brass-01.jpg",
+    image: "fork-suspension-10.jpg",
     sku: "PW-KZ900-FORK",
     priceEur: 60,
   },
@@ -129,7 +129,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "GS550 / GS650",
     description:
       "Clutch basket off a GS550/650. Dogs are unworn, basket fingers are straight. Ready to take a fresh plate pack.",
-    image: "carburetor-vintage-02.jpg",
+    image: "engine-parts-restoration-11.jpg",
     sku: "PW-GS550-CLUTCH",
     priceEur: 190,
   },
@@ -140,7 +140,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "GT380",
     description:
       "Pair of expansion chambers for the GT380 triple. Correct bends, solid welds, surface rust only. These change the whole character of the bike.",
-    image: "exhaust-system-06.jpg",
+    image: "exhaust-system-chrome-12.jpg",
     sku: "PW-GT380-CHAMBERS",
     priceEur: 520,
   },
@@ -151,7 +151,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "T140, 750cc",
     description:
       "Full rebuild kit for the T140 Amals — gaskets, needles, jets, float valves. Enough for both carbs on a twin.",
-    image: "exhaust-pipe-05.jpg",
+    image: "carburetor-vintage-02.jpg",
     sku: "PW-T140-CARB-KIT",
     priceEur: 110,
   },
@@ -162,7 +162,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "R100 / R80 airheads",
     description:
       "Head gasket set for the airhead boxers. Fresh paper and seals for a top-end reseal after a valve job or leak-down scare.",
-    image: "carburetor-in-hand-03.jpg",
+    image: "engine-gasket-part-13.jpg",
     sku: "PW-R100-GASKET",
     priceEur: 75,
   },
