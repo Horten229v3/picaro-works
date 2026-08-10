@@ -64,7 +64,7 @@ const StoreTemplate = async ({
         data-testid="category-container"
       >
         <Suspense fallback={null}>
-          <StoreToolbar sortBy={sort} />
+          <StoreToolbar />
         </Suspense>
       </div>
 

@@ -129,7 +129,7 @@ const EXAMPLE_PARTS: ExamplePart[] = [
     fits: "GS550 / GS650",
     description:
       "Clutch basket off a GS550/650. Dogs are unworn, basket fingers are straight. Ready to take a fresh plate pack.",
-    image: "engine-parts-restoration-11.jpg",
+    image: "clutch-basket-primary-16.jpg",
     sku: "PW-GS550-CLUTCH",
     priceEur: 190,
   },
