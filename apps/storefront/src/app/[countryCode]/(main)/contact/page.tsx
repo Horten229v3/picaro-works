@@ -23,10 +23,6 @@ export default function ContactPage() {
             <div className="picaro-heading text-sm">Picaro Works</div>
             <div className="text-[15px] text-ink/80 mt-1">
               Eugene Borisenko
-              <br />
-              Gutenberggasse 23/7
-              <br />
-              1070 Wien, Österreich
             </div>
           </div>
           <div>
